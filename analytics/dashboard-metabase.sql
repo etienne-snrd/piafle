@@ -60,13 +60,27 @@ GROUP BY 1
 ORDER BY 1;
 
 
--- A3. Santé de l'import : dernier jour en base
--- Tables : fins.
--- Visualisation : Tableau. « jours_de_retard » doit valoir 1 : au-delà,
--- l'import de la nuit n'a pas tourné.
-SELECT date_du_jour(max(jour)) AS dernier_jour_en_base,
-       (now() AT TIME ZONE 'Europe/Paris')::date - date_du_jour(max(jour)) AS jours_de_retard
-FROM fins;
+-- A3. Santé de l'import : à jour ou en échec
+-- Tables : fins et lots_importes.
+-- Visualisation : Tableau (ou Détail). « À jour » quand la base contient
+-- les parties d'hier. Un jour sans aucune partie apparaîtrait comme un
+-- échec : vérifier alors la carte A4.
+WITH dernier AS (
+  -- Dernier jour versé par l'import, dans fins ou dans lots_importes.
+  SELECT greatest((SELECT max(jour) FROM fins), (SELECT max(jour) FROM lots_importes)) AS jour
+),
+maintenant AS (
+  SELECT (now() AT TIME ZONE 'Europe/Paris') AS paris
+)
+SELECT CASE
+         WHEN m.paris::date - date_du_jour(d.jour) <= 1 THEN '✅ À jour'
+         -- Avant 6 h, l'import de la nuit (4 h 15 ou 5 h 15) peut ne pas être passé.
+         WHEN m.paris::date - date_du_jour(d.jour) = 2 AND extract(hour FROM m.paris) < 6
+           THEN '⏳ Import de la nuit en attente'
+         ELSE '❌ Échec de l''import'
+       END AS etat_import,
+       date_du_jour(d.jour) AS dernier_jour_en_base
+FROM dernier d, maintenant m;
 
 
 -- A4. Santé de l'import : lots reçus par jour (30 derniers jours)
