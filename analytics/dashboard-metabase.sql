@@ -105,6 +105,21 @@ GROUP BY jour, 2
 ORDER BY jour, min(anciennete);
 
 
+-- B1 bis. Parties par jour selon l'ancienneté, et parties cumulées
+-- Tables : fins.
+-- Visualisation : Combo. Les quatre tranches en barres empilées, l'axe de
+-- gauche ; « parties cumulées » en ligne, sur l'axe de droite.
+SELECT date_du_jour(jour) AS date,
+       count(*) FILTER (WHERE anciennete = 1) AS "1 : première partie",
+       count(*) FILTER (WHERE anciennete BETWEEN 2 AND 7) AS "2 à 7",
+       count(*) FILTER (WHERE anciennete BETWEEN 8 AND 30) AS "8 à 30",
+       count(*) FILTER (WHERE anciennete > 30) AS "plus de 30",
+       sum(count(*)) OVER (ORDER BY jour) AS "parties cumulées"
+FROM fins
+GROUP BY jour
+ORDER BY jour;
+
+
 -- B2. Taux de retour
 -- Tables : fins.
 -- Visualisation : Ligne. Joueurs déjà venus actifs ce jour-là, rapportés
