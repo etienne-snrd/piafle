@@ -69,6 +69,17 @@ GROUP BY jour
 ORDER BY jour;
 
 
+-- A5. Parties cumulées depuis le début de la mesure
+-- Tables : fins.
+-- Visualisation : Ligne (ou Aire), x : date, y : parties_cumulees.
+SELECT date_du_jour(jour) AS date,
+       count(*) AS parties_du_jour,
+       sum(count(*)) OVER (ORDER BY jour) AS parties_cumulees
+FROM fins
+GROUP BY jour
+ORDER BY jour;
+
+
 -- ===================================================================
 -- B. Audience et fidélité
 -- ===================================================================
