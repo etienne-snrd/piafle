@@ -30,6 +30,16 @@ FROM fins
 WHERE jour = (now() AT TIME ZONE 'Europe/Paris')::date - DATE '2026-11-08' - 1;
 
 
+-- A1 bis. Taux de réussite hier
+-- Tables : fins.
+-- Visualisation : Nombre (colonne reussite_hier_pct, suffixe « % »).
+-- Reste vide si aucune partie n'a été importée pour hier.
+SELECT round(100.0 * avg(gagne::int), 1) AS reussite_hier_pct,
+       count(*) AS parties
+FROM fins
+WHERE jour = (now() AT TIME ZONE 'Europe/Paris')::date - DATE '2026-11-08' - 1;
+
+
 -- A2. Les 7 derniers jours, comparés aux 7 précédents
 -- Tables : fins.
 -- Visualisation : Tendance (une carte par indicateur : parties, réussite,
