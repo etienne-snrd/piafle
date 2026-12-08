@@ -51,6 +51,9 @@ js/
   mesure.js         mesure d'audience : envoie les essais faux et la fin de partie
 data/
   species.json      les 337 espèces du jeu
+  ondes-xeno-canto.json  forme d'onde précalculée des chants de xeno-canto
+outils/
+  ondes-xeno-canto.js    produit le fichier précédent (à lancer dans la console d'une page xeno-canto.org)
 polices/            polices pixel hébergées avec le site
 netlify/
   functions/
@@ -86,6 +89,8 @@ Chaque entrée de `data/species.json` décrit une espèce :
 | `wikipedia` | lien et résumé de l'article |
 
 Pour ajouter une espèce, il suffit d'ajouter une entrée. Attention : changer la liste change aussi l'ordre de passage des oiseaux.
+
+La forme d'onde du chant est calculée dans le navigateur du joueur, sauf pour les enregistrements de xeno-canto : ce site n'autorise pas le téléchargement de ses fichiers depuis une autre page (pas d'en-tête CORS). Leur onde est donc calculée à l'avance par `outils/ondes-xeno-canto.js`, à relancer après tout changement de chant venant de xeno-canto.
 
 ## Mesure d'audience et vie privée
 
