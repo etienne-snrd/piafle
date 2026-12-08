@@ -228,10 +228,32 @@
     }
   }
 
+  // xeno-canto n'envoie pas d'en-tête CORS : la page ne peut pas télécharger
+  // ses fichiers pour en calculer l'onde. Celle-ci est donc calculée à
+  // l'avance (outils/ondes-xeno-canto.js) et lue dans data/ondes-xeno-canto.json.
+  let ondesXenoCanto = null;
+  function ondePrecalculee(url) {
+    if (new URL(url).hostname !== "xeno-canto.org") return Promise.resolve(null);
+    if (!ondesXenoCanto) {
+      ondesXenoCanto = fetch("data/ondes-xeno-canto.json")
+        .then(r => (r.ok ? r.json() : {}))
+        .catch(() => ({}));
+    }
+    return ondesXenoCanto.then(ondes => ondes[url] || null);
+  }
+
   // Énergie de chaque tranche du son, sur une échelle douce (racine) pour
   // que les notes faibles restent visibles à côté des plus fortes.
   async function calculerOnde(url) {
     try {
+      const connue = await ondePrecalculee(url);
+      if (connue) {
+        if (el.audio.dataset.url !== url) return;
+        onde = Array.from(connue.onde, c => parseInt(c, 16) / 15);
+        dureeDecodee = connue.duree;
+        dessinerOnde();
+        return;
+      }
       const reponse = await fetch(url);
       if (!reponse.ok) throw new Error(reponse.status);
       const brut = await reponse.arrayBuffer();
