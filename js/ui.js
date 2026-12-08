@@ -523,7 +523,6 @@
     rendreEssais(etat);
     $("invitation").hidden = etat.essais.length > 0;
     rendreFin(etat, vientDeFinir);
-    if (vientDeFinir && etat.son && etat.statut === "gagne") el.chantBouton.click();
     precedent = etat;
   }
 

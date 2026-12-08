@@ -129,8 +129,8 @@
 
   document.addEventListener("piafle:change", () => mesurer(Piafle.etat()));
 
-  // Chant écouté pendant la partie. Le chant joué automatiquement après une
-  // victoire ne compte pas : la partie est alors déjà finie.
+  // Chant écouté pendant la partie. Un chant écouté une fois la partie finie
+  // ne compte pas.
   // « play » ne remonte pas dans la page : on l'attrape à la descente.
   document.addEventListener(
     "play",
